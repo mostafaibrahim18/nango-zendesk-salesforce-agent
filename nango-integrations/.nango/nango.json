@@ -1,0 +1,135 @@
+[
+  {
+    "providerConfigKey": "zendesk",
+    "actions": [],
+    "syncs": [
+      {
+        "type": "sync",
+        "description": "Sync Zendesk tickets every minute, with custom fields, for the resolution agent",
+        "auto_start": true,
+        "endpoints": [
+          {
+            "path": "/syncs/tickets",
+            "method": "POST"
+          }
+        ],
+        "input": null,
+        "name": "tickets",
+        "output": [
+          "Ticket"
+        ],
+        "runs": "every 1 minute",
+        "scopes": [
+          "tickets:read"
+        ],
+        "sync_type": "full",
+        "track_deletes": false,
+        "usedModels": [
+          "Ticket"
+        ],
+        "version": "1.0.0",
+        "webhookSubscriptions": [],
+        "json_schema": {
+          "definitions": {
+            "Ticket": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "string"
+                },
+                "requester_id": {
+                  "type": "string"
+                },
+                "assignee_id": {
+                  "type": "string"
+                },
+                "organization_id": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "custom_fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "value": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "subject",
+                "description",
+                "priority",
+                "requester_id",
+                "assignee_id",
+                "organization_id",
+                "tags",
+                "custom_fields",
+                "created_at",
+                "updated_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "features": [
+          "checkpoints"
+        ]
+      }
+    ],
+    "onEventScripts": {
+      "post-connection-creation": [],
+      "pre-connection-deletion": [],
+      "validate-connection": []
+    }
+  },
+  {
+    "providerConfigKey": "salesforce",
+    "actions": [],
+    "syncs": [],
+    "onEventScripts": {
+      "post-connection-creation": [],
+      "pre-connection-deletion": [],
+      "validate-connection": []
+    }
+  }
+]

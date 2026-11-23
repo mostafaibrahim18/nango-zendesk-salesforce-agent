@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect your tools</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 560px; margin: 48px auto; padding: 0 16px; color: #1a1a1a; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        p.lead { color: #555; margin-top: 0; }
+        label { display: block; font-weight: 600; margin: 24px 0 8px; }
+        select, button { font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; }
+        button { background: #111; color: #fff; border-color: #111; cursor: pointer; margin-top: 16px; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        ul { padding-left: 18px; }
+        .muted { color: #777; }
+    </style>
+</head>
+<body>
+    <h1>Connect your support and CRM tools</h1>
+    <p class="lead">Each customer connects their own Zendesk and Salesforce. Nango handles the OAuth flow and stores the credentials.</p>
+
+    <label for="tenant">Customer (tenant)</label>
+    <select id="tenant"></select>
+
+    <div><button id="connect">Connect Zendesk or Salesforce</button></div>
+
+    <label>Connected for this customer</label>
+    <ul id="connections"><li class="muted">Loading…</li></ul>
+
+    <script type="module">
+        import Nango from 'https://cdn.jsdelivr.net/npm/@nangohq/frontend/+esm';
+
+        const tenantSelect = document.getElementById('tenant');
+        const connectButton = document.getElementById('connect');
+        const list = document.getElementById('connections');
+
+        async function loadTenants() {
+            const tenants = await fetch('/api/tenants').then((r) => r.json());
+            tenantSelect.innerHTML = tenants.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+            await loadConnections();
+        }
+
+        async function loadConnections() {
+            const res = await fetch(`/api/tenants/${tenantSelect.value}/connections`);
+            const connections = await res.json();
+            if (!res.ok) {
+                list.innerHTML = `<li class="muted">${connections.error}</li>`;
+                return;
+            }
+            list.innerHTML = connections.length
+                ? connections.map((c) => `<li><strong>${c.integrationId}</strong> <span class="muted">(${c.connectionId})</span></li>`).join('')
+                : '<li class="muted">Nothing connected yet</li>';
+        }
+
+        connectButton.addEventListener('click', async () => {
+            connectButton.disabled = true;
+            const nango = new Nango();
+            const connectUI = nango.openConnectUI({
+                onEvent: (event) => {
+                    if (event.type === 'connect' || event.type === 'close') {
+                        connectButton.disabled = false;
+                        loadConnections();
+                    }
+                }
+            });
+
+            const res = await fetch('/api/connect-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tenantId: tenantSelect.value })
+            });
+            const body = await res.json();
+            if (!res.ok) {
+                alert(body.error);
+                connectButton.disabled = false;
+                return;
+            }
+            connectUI.setSessionToken(body.sessionToken);
+        });
+
+        tenantSelect.addEventListener('change', loadConnections);
+        loadTenants();
+    </script>
+</body>
+</html>

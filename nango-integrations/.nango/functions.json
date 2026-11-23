@@ -1,0 +1,171 @@
+[
+  {
+    "name": "resolve-ticket",
+    "integrationId": "zendesk",
+    "description": "Mark a Zendesk ticket as Solved, with an internal resolution note and the ai-resolved tag.",
+    "trigger": {
+      "kind": "http"
+    },
+    "requires": {
+      "connection": true,
+      "outbound": true,
+      "invoke": false
+    },
+    "capabilities": {
+      "usesRecords": false,
+      "usesCheckpoints": false,
+      "usesMetadata": false,
+      "usesOutbound": true,
+      "usesInvoke": false
+    },
+    "limits": {
+      "concurrency": {
+        "perConnection": "max"
+      }
+    },
+    "input_schema_ref": "#/definitions/FunctionInput_zendesk_resolveticket",
+    "output_schema_ref": "#/definitions/FunctionOutput_zendesk_resolveticket",
+    "model_schema_refs": [],
+    "metadata_schema_ref": null,
+    "checkpoint_schema_ref": null,
+    "json_schema": {
+      "definitions": {
+        "FunctionInput_zendesk_resolveticket": {
+          "type": "object",
+          "properties": {
+            "ticket_id": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "description": "The Zendesk ticket ID. Example: 42"
+            },
+            "resolution_note": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 2000,
+              "description": "Internal note explaining what resolved the issue, based on the ticket conversation."
+            }
+          },
+          "required": [
+            "ticket_id",
+            "resolution_note"
+          ],
+          "additionalProperties": false
+        },
+        "FunctionOutput_zendesk_resolveticket": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "status": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "updated_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "tags",
+            "updated_at"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "tags": {
+      "instructions": "Use only after the related Salesforce Case has been updated, and only when the conversation shows the issue is actually resolved. Zendesk closes Solved tickets automatically later; never try to close a ticket directly."
+    },
+    "filePath": "./zendesk/tools/resolve-ticket.ts",
+    "version": "22c8d1a4811f851dd7f0c559e3c8e52729c233a86f52ef570c6d77883e6a6d19"
+  },
+  {
+    "name": "update-case",
+    "integrationId": "salesforce",
+    "description": "Add an internal resolution comment to a Salesforce Case and set its Status to Closed.",
+    "trigger": {
+      "kind": "http"
+    },
+    "requires": {
+      "connection": true,
+      "outbound": true,
+      "invoke": false
+    },
+    "capabilities": {
+      "usesRecords": false,
+      "usesCheckpoints": false,
+      "usesMetadata": false,
+      "usesOutbound": true,
+      "usesInvoke": false
+    },
+    "limits": {
+      "concurrency": {
+        "perConnection": "max"
+      }
+    },
+    "input_schema_ref": "#/definitions/FunctionInput_salesforce_updatecase",
+    "output_schema_ref": "#/definitions/FunctionOutput_salesforce_updatecase",
+    "model_schema_refs": [],
+    "metadata_schema_ref": null,
+    "checkpoint_schema_ref": null,
+    "json_schema": {
+      "definitions": {
+        "FunctionInput_salesforce_updatecase": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "pattern": "^500[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$",
+              "description": "The Salesforce Case ID. Example: 500gK00000AbCdEQAV"
+            },
+            "resolution_note": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 4000,
+              "description": "What resolved the issue, written for the account team reading the Case."
+            }
+          },
+          "required": [
+            "case_id",
+            "resolution_note"
+          ],
+          "additionalProperties": false
+        },
+        "FunctionOutput_salesforce_updatecase": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string"
+            },
+            "comment_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "const": "Closed"
+            }
+          },
+          "required": [
+            "case_id",
+            "comment_id",
+            "status"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "tags": {
+      "instructions": "Use first, before resolving the Zendesk ticket, and only for the Case linked to the ticket you are evaluating."
+    },
+    "filePath": "./salesforce/tools/update-case.ts",
+    "version": "d4044291067bba0bea7958ff322f545653c3bc7a31a451291b8f99baf46d37a2"
+  }
+]

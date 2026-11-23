@@ -1,0 +1,15 @@
+{
+  "name": "nango-zendesk-salesforce-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "typecheck": "npm --prefix backend run typecheck",
+    "seed": "npm --prefix backend run seed",
+    "diagnose": "npm --prefix backend run diagnose",
+    "reset": "npm --prefix backend run reset",
+    "runs": "npm --prefix backend run runs",
+    "test": "npm --prefix backend run test",
+    "test:live": "npm --prefix backend run test:live"
+  }
+}
