@@ -1,10 +1,10 @@
 // Demo tenants: the customers of our SaaS product.
 //
-// In a real product the tenant comes from the logged-in user's session.
-// Here we keep a fixed list and pick the tenant explicitly, so the demo
-// stays runnable without building a login system. The rule that matters is
-// the same: the tenant is decided by OUR backend, never by the model or by
-// whatever the browser sends.
+// In a real product the tenant comes from the logged-in user's session,
+// never from a value the browser sends. Here the connect page lets you pick
+// one of a fixed list, so the demo stays runnable without a login system;
+// the backend still checks the ID against this list. The model never
+// chooses the tenant.
 
 export interface Tenant {
     id: string; // stored on every Nango connection as the `organization_id` tag
