@@ -2,7 +2,7 @@
 
 An AI agent that reads a Zendesk ticket and its linked Salesforce Case, decides whether the customer's problem is really solved, and if it is, closes the Case and marks the ticket Solved. All access to Zendesk and Salesforce goes through [Nango](https://nango.dev): the agent never holds a provider credential.
 
-![Architecture](assets/architecture.svg)
+![Architecture](assets/architecture.png)
 
 ## What it does
 
