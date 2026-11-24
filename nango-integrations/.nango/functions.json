@@ -90,7 +90,7 @@
   {
     "name": "update-case",
     "integrationId": "salesforce",
-    "description": "Add an internal resolution comment to a Salesforce Case and set its Status to Closed.",
+    "description": "Set a Salesforce Case to Closed and add an internal resolution comment.",
     "trigger": {
       "kind": "http"
     },
@@ -166,6 +166,6 @@
       "instructions": "Use first, before resolving the Zendesk ticket, and only for the Case linked to the ticket you are evaluating."
     },
     "filePath": "./salesforce/tools/update-case.ts",
-    "version": "d4044291067bba0bea7958ff322f545653c3bc7a31a451291b8f99baf46d37a2"
+    "version": "2113dfa3e6b231f52fd78dabec6b3e8783095109818abe2c5832a65164ef08a9"
   }
 ]
